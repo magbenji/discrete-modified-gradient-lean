@@ -14,6 +14,13 @@ exactly `lo ≤ λ₁(P)` and `λₙ(P) ≤ hi`, so taking `lo = λ₁(P)` and `
 paper's hypotheses; any weaker pair of bounds also works.
 
 The iteration (Δ) started at index `k₀` is `x (k+1) = x k + P k (g (x k))` for `k ≥ k₀`.
+
+**Matrix step-size condition (v1.1).** The curvature of `f` is controlled by a linear map `A`
+through `CurvBound g A S`: `-⟪A (u - v), u - v⟫ ≤ ⟪g u - g v, u - v⟫` for `u, v ∈ S`
+(for `f ∈ C²` this is `∇²f ⪰ -A` on a convex `S`). The step matrix is related to `A` by
+`StepCurv P A κ`: `⟪A (P u), P u⟫ ≤ κ ⟪P u, u⟫` for all `u`, i.e. `P A P ⪯ κ P`. For symmetric
+positive semidefinite `A` and `P` the least such `κ` is `λₙ(A^{1/2} P A^{1/2})`. The isotropic
+setting of v1.0 is the case `A = L • id`, `κ = L λₙ(P)` (`curvBound_of_lip`, `StepBound.stepCurv`).
 -/
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -34,6 +41,16 @@ structure StepBound (P : E →L[ℝ] E) (lo hi : ℝ) : Prop where
   lo_le_hi : lo ≤ hi
   lower : ∀ u, lo * ‖u‖ ^ 2 ≤ ⟪P u, u⟫
   upper : ∀ u, ⟪P u, u⟫ ≤ hi * ‖u‖ ^ 2
+
+/-- **Curvature bound** `∇²f ⪰ -A` on `S`, in the one-sided form used by the proofs:
+`-⟪A (u - v), u - v⟫ ≤ ⟪g u - g v, u - v⟫` for all `u, v ∈ S`. -/
+def CurvBound (g : E → E) (A : E →L[ℝ] E) (S : Set E) : Prop :=
+  ∀ u ∈ S, ∀ v ∈ S, -⟪A (u - v), u - v⟫ ≤ ⟪g u - g v, u - v⟫
+
+/-- **Matrix step bound** `P A P ⪯ κ P`: `⟪A (P u), P u⟫ ≤ κ ⟪P u, u⟫` for all `u`.
+For symmetric positive semidefinite `A` and `P` this holds with `κ = λₙ(A^{1/2} P A^{1/2})`. -/
+def StepCurv (P A : E →L[ℝ] E) (κ : ℝ) : Prop :=
+  ∀ u, ⟪A (P u), P u⟫ ≤ κ * ⟪P u, u⟫
 
 /-- The iteration (Δ) started at index `k₀`. -/
 def IsOrbit (P : ℕ → E →L[ℝ] E) (g : E → E) (k₀ : ℕ) (x : ℕ → E) : Prop :=
@@ -92,7 +109,33 @@ theorem norm_le (h : StepBound P lo hi) (u : E) : ‖P u‖ ≤ hi * ‖u‖ := 
   · have : ‖P u‖ * ‖P u‖ ≤ (hi * ‖u‖) * ‖P u‖ := by nlinarith [h1, h3]
     exact le_of_mul_le_mul_right this hpos
 
+/-- Isotropic case: with `A = L • id`, a step bound `λₙ(P) ≤ hi` gives `κ = L hi`. -/
+theorem stepCurv (h : StepBound P lo hi) {L : ℝ} (hL : 0 ≤ L) :
+    StepCurv P (L • ContinuousLinearMap.id ℝ E) (L * hi) := by
+  intro u
+  have h1 := mul_le_mul_of_nonneg_left (h.norm_sq_le u) hL
+  have e : ⟪(L • ContinuousLinearMap.id ℝ E) (P u), P u⟫ = L * ‖P u‖ ^ 2 := by
+    rw [smul_apply, ContinuousLinearMap.id_apply, real_inner_smul_left,
+      real_inner_self_eq_norm_sq]
+  rw [e]
+  nlinarith [h1]
+
 end StepBound
+
+/-- An `L`-Lipschitz gradient satisfies the curvature bound with `A = L • id`. -/
+theorem curvBound_of_lip {g : E → E} {S : Set E} {L : ℝ}
+    (h : ∀ u ∈ S, ∀ v ∈ S, ‖g u - g v‖ ≤ L * ‖u - v‖) :
+    CurvBound g (L • ContinuousLinearMap.id ℝ E) S := by
+  intro u hu v hv
+  have h1 := mul_le_mul_of_nonneg_right (h u hu v hv) (norm_nonneg (u - v))
+  have h2 : -(‖g u - g v‖ * ‖u - v‖) ≤ ⟪g u - g v, u - v⟫ := by
+    have := abs_real_inner_le_norm (g u - g v) (u - v)
+    linarith [neg_abs_le ⟪g u - g v, u - v⟫]
+  have e : ⟪(L • ContinuousLinearMap.id ℝ E) (u - v), u - v⟫ = L * ‖u - v‖ ^ 2 := by
+    rw [smul_apply, ContinuousLinearMap.id_apply, real_inner_smul_left,
+      real_inner_self_eq_norm_sq]
+  rw [e]
+  nlinarith [h1, h2]
 
 omit [InnerProductSpace ℝ E] in
 /-- A map that is `L`-Lipschitz on `S` (in the form `‖g u - g v‖ ≤ L ‖u - v‖`) is continuous on `S`. -/

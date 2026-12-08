@@ -10,9 +10,14 @@ theorem for any set `U` with the properties of `E_c` that the proof uses:
 * **H4**: `closure U` is compact and lies in the domain where `f` has gradient `g`;
 * **H5**: `f = c` on `frontier U`;
 * **H6**: `g ≠ 0` on `closure U \ {x̄}`;
-* **S3**: `g` is `L`-Lipschitz on `closure U`, `λₙ(P_k) ≤ Λ`, `L Λ ≤ 2 - η`;
+* **S3ᴬ**: `∇²f ⪰ -A` on `closure U` (`CurvBound`) and `P_k A P_k ⪯ κ_k P_k` with
+  `κ_k ≤ 2 - η` (`basin_mat`); the isotropic **S3** (`g` `L`-Lipschitz on `closure U`,
+  `λₙ(P_k) ≤ Λ`, `L Λ ≤ 2 - η`) is the case `A = L • id` (`basin`);
 * **H3_Δ**: `∑ λ₁(P_k) = ∞`.
 H1 and H2 at `x̄` follow from these, so they are not listed separately.
+Forward invariance uses only `κ_k ≤ 2`; the margin `η` is used for convergence.
+That the paper's `E_c` has the properties assumed of `U` is taken from RR2018 and is not
+formalized here.
 -/
 import DiscreteStability.Stability
 
@@ -25,20 +30,19 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {f : E → ℝ} {g : E → E} {xbar : E} {L Λ c η : ℝ}
   {P : ℕ → E →L[ℝ] E} {lo hi : ℕ → ℝ}
 
-/-- **Theorem 6.1.** Every orbit of (Δ) started in `U = E_c` stays in `U` and converges to `x̄`;
+/-- **Theorem 6.1, matrix form.** Every orbit of (Δ) started in `U = E_c` stays in `U` and converges to `x̄`;
 that is, `E_c` lies in the basin of attraction of `x̄`. -/
-theorem basin {U : Set E} (hU : IsOpen U) (hxU : xbar ∈ U) (hcomp : IsCompact (closure U))
+theorem basin_mat {U : Set E} (hU : IsOpen U) (hxU : xbar ∈ U) (hcomp : IsCompact (closure U))
     (hgrad : ∀ z ∈ closure U, HasFDerivAt f (innerSL ℝ (g z)) z)
-    (hL : 0 ≤ L) (hlip : ∀ u ∈ closure U, ∀ v ∈ closure U, ‖g u - g v‖ ≤ L * ‖u - v‖)
+    (hgc : ContinuousOn g (closure U)) {A : E →L[ℝ] E} (hA : CurvBound g A (closure U))
     (hc : ∀ y ∈ U, c < f y) (hM : ∀ y ∈ U, y ≠ xbar → f y < f xbar)
     (hH5 : ∀ y ∈ frontier U, f y = c) (hH6 : ∀ y ∈ closure U, y ≠ xbar → g y ≠ 0)
-    (hP : ∀ k, StepBound (P k) (lo k) (hi k)) (hΛ : ∀ k, hi k ≤ Λ)
-    (hη : 0 < η) (hS3 : L * Λ ≤ 2 - η)
+    (hP : ∀ k, StepBound (P k) (lo k) (hi k)) {κ : ℕ → ℝ} (hκ : ∀ k, StepCurv (P k) A (κ k))
+    (hη : 0 < η) (hS3 : ∀ k, κ k ≤ 2 - η)
     (hH3 : Tendsto (fun N => ∑ k ∈ Finset.range N, lo k) atTop atTop) :
     ∀ (k₀ : ℕ) (x : ℕ → E), IsOrbit P g k₀ x → x k₀ ∈ U →
       (∀ k ≥ k₀, x k ∈ U) ∧ Tendsto x atTop (𝓝 xbar) := by
-  have hLhi : ∀ k, L * hi k ≤ 2 - η := fun k =>
-    (mul_le_mul_of_nonneg_left (hΛ k) hL).trans hS3
+  have hLhi : ∀ k, κ k ≤ 2 - η := hS3
   have hfront : ∀ y ∈ closure U, y ∉ U → y ∈ frontier U := fun y hy hyU => by
     rw [frontier, hU.interior_eq]; exact ⟨hy, hyU⟩
   /- Forward invariance: the whole segment `[y, y + P_k g y]` stays in `U`. -/
@@ -83,7 +87,7 @@ theorem basin {U : Set E} (hU : IsOpen U) (hxU : xbar ∈ U) (hcomp : IsCompact 
       · rw [h]; exact hy₀
       · exact subset_closure (hbefore τ hτ.1 h)
     -- along `[y, l s₀]`, `f` stays `≥ f y > c` (C3), contradicting H5 at the exit point
-    have hge := segment_ge (hP k) hL (by linarith [hLhi k]) hs₀S.1.2 hsegc hgrad hlip s₀
+    have hge := segment_ge_mat (hP k) (hκ k) (by linarith [hLhi k]) hs₀S.1.2 hsegc hgrad hA s₀
       ⟨hs₀pos.le, le_rfl⟩
     have hval := hH5 _ (hfront _ hy₀ hs₀S.2)
     have := hc y hy
@@ -102,11 +106,11 @@ theorem basin {U : Set E} (hU : IsOpen U) (hxU : xbar ∈ U) (hcomp : IsCompact 
   have hasc : ∀ k ≥ k₀, f (x k) + η / 2 * lo k * ‖g (x k)‖ ^ 2 ≤ f (x (k + 1)) := by
     intro k hk
     rw [hx k hk]
-    exact step_strict (hP k) hL (hLhi k) hη.le
-      (fun τ hτ => subset_closure (hseg (x k) (hinU k hk) k τ hτ)) hgrad hlip
+    exact step_strict_mat (hP k) (hκ k) (hLhi k) hη.le
+      (fun τ hτ => subset_closure (hseg (x k) (hinU k hk) k τ hτ)) hgrad hA
   have hcM : c < f xbar := hc xbar hxU
   refine tendsto_of_weighted_ascent hcomp (subset_closure hxU)
-    (fun z hz => (hgrad z hz).continuousAt.continuousWithinAt) (continuousOn_of_lip hL hlip)
+    (fun z hz => (hgrad z hz).continuousAt.continuousWithinAt) hgc
     ?_ hH6 (w := fun k => η / 2 * lo k)
     (fun k => mul_nonneg (by linarith) (hP k).lo_nonneg) ?_
     (fun k hk => subset_closure (hinU k hk)) (fun k hk => by simpa [mul_assoc] using hasc k hk)
@@ -118,5 +122,21 @@ theorem basin {U : Set E} (hU : IsOpen U) (hxU : xbar ∈ U) (hcomp : IsCompact 
       hH3.const_mul_atTop (by linarith)
     refine h1.congr fun N => ?_
     rw [Finset.mul_sum]
+
+/-- **Theorem 6.1** (isotropic S3). Every orbit of (Δ) started in `U = E_c` stays in `U` and
+converges to `x̄`; that is, `E_c` lies in the basin of attraction of `x̄`. -/
+theorem basin {U : Set E} (hU : IsOpen U) (hxU : xbar ∈ U) (hcomp : IsCompact (closure U))
+    (hgrad : ∀ z ∈ closure U, HasFDerivAt f (innerSL ℝ (g z)) z)
+    (hL : 0 ≤ L) (hlip : ∀ u ∈ closure U, ∀ v ∈ closure U, ‖g u - g v‖ ≤ L * ‖u - v‖)
+    (hc : ∀ y ∈ U, c < f y) (hM : ∀ y ∈ U, y ≠ xbar → f y < f xbar)
+    (hH5 : ∀ y ∈ frontier U, f y = c) (hH6 : ∀ y ∈ closure U, y ≠ xbar → g y ≠ 0)
+    (hP : ∀ k, StepBound (P k) (lo k) (hi k)) (hΛ : ∀ k, hi k ≤ Λ)
+    (hη : 0 < η) (hS3 : L * Λ ≤ 2 - η)
+    (hH3 : Tendsto (fun N => ∑ k ∈ Finset.range N, lo k) atTop atTop) :
+    ∀ (k₀ : ℕ) (x : ℕ → E), IsOrbit P g k₀ x → x k₀ ∈ U →
+      (∀ k ≥ k₀, x k ∈ U) ∧ Tendsto x atTop (𝓝 xbar) :=
+  basin_mat hU hxU hcomp hgrad (continuousOn_of_lip hL hlip) (curvBound_of_lip hlip) hc hM hH5 hH6
+    hP (fun k => (hP k).stepCurv hL) hη
+    (fun k => (mul_le_mul_of_nonneg_left (hΛ k) hL).trans hS3) hH3
 
 end DiscreteStability

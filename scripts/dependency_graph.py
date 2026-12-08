@@ -28,14 +28,15 @@ OUT = os.path.join(ROOT, "docs")
 
 # Results that appear in the paper, with their numbering there.
 PAPER = {
-    "ascent": "Lemma 4.1",
-    "step_mono": "(C1)",
-    "step_strict": "(C2)",
-    "segment_ge": "(C3)",
-    "stable": "Thm 5.1(i)",
-    "asympStable": "Thm 5.1(ii)",
-    "asympStable_weighted": "Cor 5.2",
-    "basin": "Thm 6.1",
+    "ascent_mat": "Lemma 4.1",
+    "step_mono_mat": "(C1)",
+    "step_strict_mat": "(C2)",
+    "segment_ge_mat": "(C3)",
+    "stable_mat": "Thm 5.1(i)",
+    "stableAttractive_mat": "Thm 5.1(ii)",
+    "stableAttractive_weighted_mat": "Cor 5.2",
+    "asympStable_uniform": "uniform AS",
+    "basin_mat": "Thm 6.1",
 }
 FILES = ["Basin", "Stability", "Ascent", "Basic"]  # top-to-bottom cluster order
 # Short descriptions shown under definitions in the interactive page.
@@ -46,7 +47,10 @@ HYP = {
     "IsolatedCrit": "H2",
     "IsOrbit": "iteration (Δ)",
     "UniformlyStable": "definition",
+    "UniformlyStableAttractive": "definition",
     "UniformlyAsympStable": "definition",
+    "CurvBound": "Hessian bound -A",
+    "StepCurv": "P A P <= kappa P",
 }
 SOURCE_URL = "https://github.com/magbenji/discrete-modified-gradient-lean/blob/main/DiscreteStability/"
 
