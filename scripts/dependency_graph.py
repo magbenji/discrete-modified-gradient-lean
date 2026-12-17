@@ -34,8 +34,8 @@ PAPER = {
     "segment_ge_mat": "(C3)",
     "stable_mat": "Thm 5.1(i)",
     "stableAttractive_mat": "Thm 5.1(ii)",
-    "stableAttractive_weighted_mat": "Cor 5.2",
-    "asympStable_uniform": "uniform AS",
+    "stableAttractive_weighted_mat": "Cor 5.3",
+    "asympStable_uniform": "Thm 5.1(iii)",
     "basin_mat": "Thm 6.1",
 }
 FILES = ["Basin", "Stability", "Ascent", "Basic"]  # top-to-bottom cluster order

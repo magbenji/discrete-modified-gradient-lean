@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 B. J. Ridenhour. Released under Apache 2.0 license as described in the file LICENSE.
 
-# Stability and asymptotic stability (Section 5): Theorem 5.1 and Corollary 5.2
+# Stability and asymptotic stability (Section 5): Theorem 5.1 and Corollary 5.3
 
 Main statements use the matrix step condition (`CurvBound g A (closedBall x̄ r₀)` and
 `StepCurv (P k) A (κ k)`), with suffix `_mat`; the isotropic statements (`A = L • id`,
@@ -214,7 +214,7 @@ theorem stable_mat (hH : LocalHyp f g xbar r₀ L) {A : E →L[ℝ] E}
   exact ⟨δ, hδ, fun k₀ x hx hx0 k hk => ((htrap k₀ x hx hx0 k hk).1).trans_le hρε⟩
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
-/-- The convergence half of the proofs of Theorem 5.1(ii), Corollary 5.2 and Theorem 6.1:
+/-- The convergence half of the proofs of Theorem 5.1(ii), Corollary 5.3 and Theorem 6.1:
 if the iterates stay in a compact set `T` on which `x̄` is the unique maximizer of `f` and the
 unique zero of `g`, and each step gains at least `w k ‖g (x k)‖²` with `∑ w k = ∞`,
 then `x k → x̄`. -/
@@ -313,7 +313,7 @@ theorem tendsto_of_weighted_ascent {T : Set E} (hT : IsCompact T) (hxbarT : xbar
   simp only [hvdef] at *
   linarith
 
-/-- **Corollary 5.2, matrix form.** Under H0_Δ, H1, H2, `κ_k ≤ 2` and the weighted divergence
+/-- **Corollary 5.3, matrix form.** Under H0_Δ, H1, H2, `κ_k ≤ 2` and the weighted divergence
 condition `∑ λ₁(P_k) (2 - κ_k) = ∞`, `x̄` is uniformly stable and attractive. -/
 theorem stableAttractive_weighted_mat (hH : LocalHyp f g xbar r₀ L) {A : E →L[ℝ] E}
     (hA : CurvBound g A (closedBall xbar r₀)) (hP : ∀ k, StepBound (P k) (lo k) (hi k))
@@ -360,7 +360,7 @@ theorem stableAttractive_mat (hH : LocalHyp f g xbar r₀ L) {A : E →L[ℝ] E}
   refine Finset.sum_le_sum fun k _ => ?_
   nlinarith [(hP k).lo_nonneg, hS2 k]
 
-/-- **Theorem 5.2 (uniform asymptotic stability), matrix form.** Under H0_Δ, H1, H2,
+/-- **Theorem 5.1(iii) (uniform asymptotic stability), matrix form.** Under H0_Δ, H1, H2,
 `κ_k ≤ 2 - η` (S2ᴬ) and the uniform divergence condition
 `inf_{k₀} ∑_{j < N} λ₁(P_{k₀ + j}) → ∞` as `N → ∞`, `x̄` is uniformly asymptotically stable in
 the standard sense: the attraction time does not depend on `k₀`. -/
@@ -489,7 +489,7 @@ theorem stable (hH : LocalHyp f g xbar r₀ L) (hP : ∀ k, StepBound (P k) (lo 
   stable_mat hH (curvBound_of_lip hH.lip) hP hΛ (fun k => (hP k).stepCurv hH.L_nonneg)
     (fun k => (mul_le_mul_of_nonneg_left (hΛ k) hH.L_nonneg).trans hS1) hH1
 
-/-- **Corollary 5.2.** Under H0_Δ, H1, H2, S1 and `∑ λ₁(P_k) (2 - L λₙ(P_k)) = ∞`,
+/-- **Corollary 5.3.** Under H0_Δ, H1, H2, S1 and `∑ λ₁(P_k) (2 - L λₙ(P_k)) = ∞`,
 `x̄` is uniformly stable and attractive. -/
 theorem stableAttractive_weighted (hH : LocalHyp f g xbar r₀ L)
     (hP : ∀ k, StepBound (P k) (lo k) (hi k)) (hΛ : ∀ k, hi k ≤ Λ) (hS1 : L * Λ ≤ 2)
@@ -511,7 +511,7 @@ theorem stableAttractive (hH : LocalHyp f g xbar r₀ L) (hP : ∀ k, StepBound 
     (fun k => (hP k).stepCurv hH.L_nonneg) hη
     (fun k => (mul_le_mul_of_nonneg_left (hΛ k) hH.L_nonneg).trans hS2) hH1 hH2 hH3
 
-/-- **Theorem 5.2, isotropic form.** Under H0_Δ, H1, H2, S2 and uniform divergence,
+/-- **Theorem 5.1(iii), isotropic form.** Under H0_Δ, H1, H2, S2 and uniform divergence,
 `x̄` is uniformly asymptotically stable. -/
 theorem asympStable_uniform_lip (hH : LocalHyp f g xbar r₀ L)
     (hP : ∀ k, StepBound (P k) (lo k) (hi k)) (hΛ : ∀ k, hi k ≤ Λ) {η : ℝ} (hη : 0 < η)

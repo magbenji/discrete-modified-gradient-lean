@@ -14,9 +14,9 @@ digraph DiscreteStability {
     "trap_mat" [label=<<FONT FACE="Courier">trap_mat</FONT>>];
     "stable_mat" [label=<<FONT FACE="Courier">stable_mat</FONT><BR/><FONT POINT-SIZE="9">Thm 5.1(i)</FONT>>, color="#8a5a12", fillcolor="#f6ead2", penwidth=1.6];
     "tendsto_of_weighted_ascent" [label=<<FONT FACE="Courier">tendsto_of_weighted_ascent</FONT>>];
-    "stableAttractive_weighted_mat" [label=<<FONT FACE="Courier">stableAttractive_weighted_mat</FONT><BR/><FONT POINT-SIZE="9">Cor 5.2</FONT>>, color="#8a5a12", fillcolor="#f6ead2", penwidth=1.6];
+    "stableAttractive_weighted_mat" [label=<<FONT FACE="Courier">stableAttractive_weighted_mat</FONT><BR/><FONT POINT-SIZE="9">Cor 5.3</FONT>>, color="#8a5a12", fillcolor="#f6ead2", penwidth=1.6];
     "stableAttractive_mat" [label=<<FONT FACE="Courier">stableAttractive_mat</FONT><BR/><FONT POINT-SIZE="9">Thm 5.1(ii)</FONT>>, color="#8a5a12", fillcolor="#f6ead2", penwidth=1.6];
-    "asympStable_uniform" [label=<<FONT FACE="Courier">asympStable_uniform</FONT><BR/><FONT POINT-SIZE="9">uniform AS</FONT>>, color="#8a5a12", fillcolor="#f6ead2", penwidth=1.6];
+    "asympStable_uniform" [label=<<FONT FACE="Courier">asympStable_uniform</FONT><BR/><FONT POINT-SIZE="9">Thm 5.1(iii)</FONT>>, color="#8a5a12", fillcolor="#f6ead2", penwidth=1.6];
     "stable" [label=<<FONT FACE="Courier">stable</FONT>>];
     "stableAttractive_weighted" [label=<<FONT FACE="Courier">stableAttractive_weighted</FONT>>];
     "stableAttractive" [label=<<FONT FACE="Courier">stableAttractive</FONT>>];

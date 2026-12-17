@@ -1,14 +1,14 @@
 # Lean 4 formalization: discrete modified-gradient stability
 
 [![arXiv](https://img.shields.io/badge/arXiv-2611.14756-b31b1b.svg)](https://arxiv.org/abs/2611.14756)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24118844.svg)](https://doi.org/10.5281/zenodo.24118844)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24118843.svg)](https://doi.org/10.5281/zenodo.24118843)
 [![Lean build](https://github.com/magbenji/discrete-modified-gradient-lean/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/magbenji/discrete-modified-gradient-lean/actions/workflows/lean_action_ci.yml)
 
 Machine-checked proofs (Lean 4 + Mathlib) of the core results of the manuscript
 *Stability of equilibria in discrete-time modified-gradient systems and the multivariate
 breeder's equation* by B. J. Ridenhour
 ([arXiv:2611.14756](https://arxiv.org/abs/2611.14756); submitted for publication). Section, lemma and theorem numbers below
-refer to that manuscript (arXiv v1). Every theorem below compiles with
+refer to the revised manuscript (arXiv v2). Every theorem below compiles with
 no `sorry` and depends only on Lean's three standard axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
@@ -23,22 +23,21 @@ kept as corollaries, and uniform asymptotic stability now has its standard meani
 | (C1) | `step_mono_mat` | `step_mono` | `Ascent.lean` |
 | (C2) | `step_strict_mat` | `step_strict` | `Ascent.lean` |
 | (C3) | `segment_ge_mat` | `segment_ge` | `Ascent.lean` |
-| weighted decrease (used in Cor. 5.2) | `step_weighted_mat` | `step_weighted` | `Ascent.lean` |
+| weighted decrease (used in Cor. 5.3) | `step_weighted_mat` | `step_weighted` | `Ascent.lean` |
 | isotropic case `A = L·I`, `κ = L λₙ(P)` | `curvBound_of_lip`, `StepBound.stepCurv` | | `DiscreteStability/Basic.lean` |
 | Theorem 5.1(i) (uniform stability) | `stable_mat` | `stable` | `DiscreteStability/Stability.lean` |
 | Theorem 5.1(ii) (uniformly stable and attractive) | `stableAttractive_mat` | `stableAttractive` | `Stability.lean` |
-| Corollary 5.2 (weighted condition) | `stableAttractive_weighted_mat` | `stableAttractive_weighted` | `Stability.lean` |
-| uniform asymptotic stability under uniform divergence | `asympStable_uniform` | `asympStable_uniform_lip` | `Stability.lean` |
+| Corollary 5.3 (weighted condition) | `stableAttractive_weighted_mat` | `stableAttractive_weighted` | `Stability.lean` |
+| Theorem 5.1(iii) (uniformly asymptotically stable) | `asympStable_uniform` | `asympStable_uniform_lip` | `Stability.lean` |
 | Theorem 6.1 (basin of attraction) | `basin_mat` | `basin` | `DiscreteStability/Basin.lean` |
 
 In v1.0, `asympStable` and `asympStable_weighted` concluded the property now called
 `UniformlyStableAttractive`; they are renamed `stableAttractive` and `stableAttractive_weighted`
-with unchanged statements. The paper's theorem numbers for the new results are those of the
-revised manuscript.
+with unchanged statements.
 
 ### What is not formalized
 
-* The worked examples (Examples 3.1, 5.3, 6.2, 7.1, 7.2), and with them the claims that the
+* The worked examples (Examples 3.1, 5.4, 6.2, 7.1, 7.2), and with them the claims that the
   constants are sharp and that hypotheses cannot be omitted.
 * The Gaussian-model proposition (`∇² ln W̄ ⪰ -P_z⁻¹`, hence `κ ≤ 1` under Lande's assumptions);
   it needs integration under the normal density and is proved only in the paper.
@@ -63,7 +62,7 @@ definitions too, and lists every declaration with links to its source line.
 </picture>
 
 Lemma 4.1 (`ascent_mat`) underlies every result. The stability theorems go through the
-trapping lemma `trap_mat`; Theorem 6.1 uses (C2) and (C3); Corollary 5.2 and Theorem 6.1 share
+trapping lemma `trap_mat`; Theorem 6.1 uses (C2) and (C3); Corollary 5.3 and Theorem 6.1 share
 the convergence argument `tendsto_of_weighted_ascent`; the uniform result
 `asympStable_uniform` adds its own counting argument. (C1) (`step_mono_mat`) is proved for
 completeness but is not used by the other results.
@@ -76,7 +75,7 @@ serves from the `docs/` folder.
 ## How the paper's hypotheses are encoded
 
 * **Space.** A real inner product space `E` (for example `EuclideanSpace ℝ (Fin n)`).
-  Theorem 5.1 and Corollary 5.2 assume `[FiniteDimensional ℝ E]` so that closed balls are compact.
+  Theorem 5.1 and Corollary 5.3 assume `[FiniteDimensional ℝ E]` so that closed balls are compact.
   Theorem 6.1 needs no such assumption, because compactness of `closure U` is a hypothesis (H4).
 * **Gradient.** `f : E → ℝ` with gradient `g : E → E`, written
   `HasFDerivAt f (innerSL ℝ (g z)) z` (that is, `Df(z) h = ⟪g z, h⟫`).
@@ -129,7 +128,7 @@ serves from the `docs/` folder.
   The Lean proof uses the first exit time `s₀ = inf {s ∈ [0,1] : x + s d ∉ U}`. Lemma 4.1 is
   applied on `[0, s₀]`, so `ascent` is stated for a segment `[0, t]`.
 * **Shared convergence argument.** The convergence step common to Theorem 5.1(ii),
-  Corollary 5.2 and Theorem 6.1 is proved once, as `tendsto_of_weighted_ascent`.
+  Corollary 5.3 and Theorem 6.1 is proved once, as `tendsto_of_weighted_ascent`.
 
 ## Checking that it compiles
 
@@ -181,7 +180,8 @@ If you use this code, please cite the paper (see `CITATION.cff`):
 > multivariate breeder's equation, arXiv:2611.14756 [math.DS], 2026.
 > https://doi.org/10.48550/arXiv.2611.14756
 
-To cite the code itself, use the Zenodo archive: https://doi.org/10.5281/zenodo.24118844.
+To cite the code itself, use the Zenodo archive: https://doi.org/10.5281/zenodo.24118843 (all versions).
+The revised paper cites version 1.1: https://doi.org/10.5281/zenodo.25342432.
 
 The code is released under the
 Apache License 2.0 (see `LICENSE`), the same license as Mathlib.

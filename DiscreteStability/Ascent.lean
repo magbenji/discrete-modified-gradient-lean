@@ -120,7 +120,7 @@ theorem step_mono_mat (hP : StepBound P lo hi) (hκ : StepCurv P A κ)
   simpa using segment_ge_mat hP hκ hS1 le_rfl hseg hgrad hA 1 ⟨zero_le_one, le_rfl⟩
 
 /-- Weighted decrease, matrix form: `f x + ½ λ₁(P) (2 - κ) ‖g x‖² ≤ f (x + P g x)` for
-`κ ≤ 2`. This is the inequality used in Corollary 5.2. -/
+`κ ≤ 2`. This is the inequality used in Corollary 5.3. -/
 theorem step_weighted_mat (hP : StepBound P lo hi) (hκ : StepCurv P A κ) (hS1 : κ ≤ 2) {x : E}
     (hseg : ∀ τ ∈ Icc (0 : ℝ) 1, x + τ • P (g x) ∈ S)
     (hgrad : ∀ z ∈ S, HasFDerivAt f (innerSL ℝ (g z)) z) (hA : CurvBound g A S) :
